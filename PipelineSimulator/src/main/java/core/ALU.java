@@ -5,14 +5,14 @@ public class ALU {
     public static final int FUNC_SUB = 1;
     public static final int FUNC_SLT = 2;
     public static final int FUNC_AND = 3;
-    public static final int FUNC_OR  = 4;
+    public static final int FUNC_OR = 4;
     public static final int FUNC_SLL = 5;
-    public static final int FUNC_JR  = 6;
+    public static final int FUNC_JR = 6;
     public static final int FUNC_NOP = 99;
 
     public static final int FUNC_ADDI = 7;
     public static final int FUNC_ANDI = 8;
-    public static final int FUNC_ORI  = 9;
+    public static final int FUNC_ORI = 9;
 
     public static final int FUNC_JUMP = 10;
 
@@ -60,9 +60,9 @@ public class ALU {
                 break;
         }
 
-        if(result == 0) {
+        if (result == 0) {
             zeroFlag = true;
-        }else {
+        } else {
             zeroFlag = false;
         }
 

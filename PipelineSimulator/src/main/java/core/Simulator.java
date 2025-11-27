@@ -1,15 +1,27 @@
 package core;
 
-import hardware.Memory;
-import hardware.PC;
-import hardware.RegisterFile;
+import hardware.*;
 
 public class Simulator {
     private final RegisterFile registerFile;
     private final Memory memory;
     private final ALU alu;
     private final PC pc;
-    private final ControllUnit controlUnit;
+    private final ControlUnit controlUnit;
+
+    private final IF_ID_Register ifid;
+    private final ID_EX_Register idex;
+    private final EX_MEM_Register exmem;
+    private final MEM_WB_Register memwb;
+
+    private final StageIF stageIF;
+    private final StageID stageID;
+    private final StageEX stageEX;
+    private final StageMEM stageMEM;
+    private final StageWB stageWB;
+
+    private final Pipeline pipeline;
+
     private final SingleCycle singleCycleMode;
 
     public Simulator() {
@@ -17,8 +29,20 @@ public class Simulator {
         this.memory = new Memory();
         this.pc = new PC();
         this.alu = new ALU();
-        this.controlUnit = new ControllUnit();
+        this.controlUnit = new ControlUnit();
 
+        this.ifid = new IF_ID_Register();
+        this.idex = new ID_EX_Register();
+        this.exmem = new EX_MEM_Register();
+        this.memwb = new MEM_WB_Register();
+
+        this.stageIF = new StageIF(this.pc, this.memory);
+        this.stageID = new StageID(this.controlUnit, this.registerFile);
+        this.stageEX = new StageEX(this.alu);
+        this.stageMEM = new StageMEM(this.memory);
+        this.stageWB = new StageWB(this.registerFile);
+
+        this.pipeline = new Pipeline(stageIF, stageID, stageEX, stageMEM, stageWB, ifid, idex, exmem, memwb);
         this.singleCycleMode = new SingleCycle(this);
     }
 
@@ -29,24 +53,39 @@ public class Simulator {
     public Memory getMemory() {
         return memory;
     }
-
     public ALU getALU() {
         return alu;
     }
-
     public PC getPC() {
         return pc;
     }
-
-    public ControllUnit getControlUnit() {
+    public ControlUnit getControlUnit() {
         return controlUnit;
     }
-
     public SingleCycle getSingleCycleMode() {
         return this.singleCycleMode;
     }
 
+    public Pipeline getPipeline() {
+        return this.pipeline;
+    }
+    public IF_ID_Register getIfidRegister() {
+        return ifid;
+    }
+    public ID_EX_Register getIdexRegister() {
+        return idex;
+    }
+    public EX_MEM_Register getExmemRegister() {
+        return exmem;
+    }
+    public MEM_WB_Register getMemwbRegister() {
+        return memwb;
+    }
+
     public void runSingleCycleStep() {
         this.singleCycleMode.executeInstruction();
+    }
+    public void runPipelineStep() {
+        this.pipeline.runClockCycle();
     }
 }

@@ -2,24 +2,24 @@ package core;
 
 import hardware.ControlSignals;
 
-public class ControllUnit {
-    private static final int R_TYPE_OP  = 0x00;
-    private static final int LW_OP      = 0x23;
-    private static final int SW_OP      = 0x2B;
-    private static final int BEQ_OP     = 0x04;
-    private static final int BNE_OP     = 0x05;
-    private static final int J_OP       = 0x02;
-    private static final int JAL_OP     = 0x03;
-    private static final int ADDI_OP    = 0x08;
-    private static final int ANDI_OP    = 0x0C;
-    private static final int ORI_OP     = 0x0D;
+public class ControlUnit {
+    private static final int R_TYPE_OP = 0x00;
+    private static final int LW_OP = 0x23;
+    private static final int SW_OP = 0x2B;
+    private static final int BEQ_OP = 0x04;
+    private static final int BNE_OP = 0x05;
+    private static final int J_OP = 0x02;
+    private static final int JAL_OP = 0x03;
+    private static final int ADDI_OP = 0x08;
+    private static final int ANDI_OP = 0x0C;
+    private static final int ORI_OP = 0x0D;
 
     public ControlSignals generateSignals(int opcode) {
         ControlSignals signals = new ControlSignals();
 
         signals.RegDst = false;
         signals.ALUSrc = false;
-        signals.ALUOp  = 0b00;
+        signals.ALUOp = 0b00;
         signals.Branch = false;
         signals.MemRead = false;
         signals.MemWrite = false;
@@ -30,7 +30,7 @@ public class ControllUnit {
         switch (opcode) {
             case R_TYPE_OP:
                 signals.RegDst = true;
-                signals.ALUOp  = 0b10;
+                signals.ALUOp = 0b10;
                 signals.RegWrite = true;
                 break;
 
@@ -48,7 +48,7 @@ public class ControllUnit {
 
             case BEQ_OP:
             case BNE_OP:
-                signals.ALUOp  = 0b01;
+                signals.ALUOp = 0b01;
                 signals.Branch = true;
                 break;
 
@@ -69,7 +69,7 @@ public class ControllUnit {
             case ANDI_OP:
             case ORI_OP:
                 signals.ALUSrc = true;
-                signals.ALUOp  = 0b11;
+                signals.ALUOp = 0b11;
                 signals.RegWrite = true;
                 break;
 

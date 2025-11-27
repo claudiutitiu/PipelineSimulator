@@ -1,49 +1,84 @@
 package hardware;
 
-public class EX_MEM_Register {
-    private int aluResult;
-    private int readData2;
-    private boolean zeroFlag;
-    private int writeRegisterNum;
+import instructions.Instruction;
 
-    private ControlSignals control;
+public class EX_MEM_Register extends PipelineRegister {
+
+    private int readALUResult;
+    private int readWriteDataToMemory;
+    private int readDestinationRegister;
+    private Instruction readInstruction;
+    private ControlSignals readControl;
+
+    private int writeALUResult;
+    private int writeWriteDataToMemory;
+    private int writeDestinationRegister;
+    private Instruction writeInstruction;
+    private ControlSignals writeControl;
 
     public EX_MEM_Register() {
-        this.control = new ControlSignals();
+        this.readControl = new ControlSignals();
+        this.writeControl = new ControlSignals();
     }
 
-    public int getAluResult() {
-        return aluResult;
-    }
-    public void setAluResult(int aluResult) {
-        this.aluResult = aluResult;
+    @Override
+    public void update() {
+        this.readALUResult = this.writeALUResult;
+        this.readWriteDataToMemory = this.writeWriteDataToMemory;
+        this.readDestinationRegister = this.writeDestinationRegister;
+        this.readInstruction = this.writeInstruction;
+
+        if (this.writeControl != null) {
+            this.readControl = this.writeControl;
+        } else {
+            this.readControl = new ControlSignals();
+        }
+
+        this.writeALUResult = 0;
+        this.writeWriteDataToMemory = 0;
+        this.writeDestinationRegister = 0;
+        this.writeInstruction = null;
+        this.writeControl = null;
     }
 
-    public int getReadData2() {
-        return readData2;
-    }
-    public void setReadData2(int readData2) {
-        this.readData2 = readData2;
+    public int getReadALUResult() {
+        return readALUResult;
     }
 
-    public boolean isZeroFlag() {
-        return zeroFlag;
-    }
-    public void setZeroFlag(boolean zeroFlag) {
-        this.zeroFlag = zeroFlag;
+    public int getReadWriteDataToMemory() {
+        return readWriteDataToMemory;
     }
 
-    public int getWriteRegisterNum() {
-        return writeRegisterNum;
-    }
-    public void setWriteRegisterNum(int writeRegisterNum) {
-        this.writeRegisterNum = writeRegisterNum;
+    public ControlSignals getReadControl() {
+        return readControl;
     }
 
-    public ControlSignals getControl() {
-        return control;
+    public int getReadDestinationRegister() {
+        return readDestinationRegister;
     }
-    public void setControl(ControlSignals control) {
-        this.control = control;
+
+    public Instruction getReadInstruction() {
+        return readInstruction;
     }
+
+    public void setWriteALUResult(int result) {
+        this.writeALUResult = result;
+    }
+
+    public void setWriteWriteDataToMemory(int data) {
+        this.writeWriteDataToMemory = data;
+    }
+
+    public void setWriteDestinationRegister(int reg) {
+        this.writeDestinationRegister = reg;
+    }
+
+    public void setWriteControl(ControlSignals control) {
+        this.writeControl = control;
+    }
+
+    public void setWriteInstruction(Instruction instruction) {
+        this.writeInstruction = instruction;
+    }
+
 }

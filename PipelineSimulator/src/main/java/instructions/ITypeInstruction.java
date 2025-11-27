@@ -18,7 +18,7 @@ public class ITypeInstruction extends Instruction {
         this.rs = (rawBinary >> 21) & 0x1F;
         this.rt = (rawBinary >> 16) & 0x1F;
         this.immediate = rawBinary & 0xFFFF;
-        
+
         if ((this.immediate & 0x8000) != 0) {
             // cu semn
             this.signExtendedImmediate = this.immediate | 0xFFFF0000;
@@ -31,14 +31,29 @@ public class ITypeInstruction extends Instruction {
 
     private void setInstructionName(int opcode) {
         switch (opcode) {
-            case 0x08: this.name = "addi"; break;
-            case 0x0C: this.name = "andi"; break;
-            case 0x0D: this.name = "ori"; break;
-            case 0x23: this.name = "lw"; break;
-            case 0x2B: this.name = "sw"; break;
-            case 0x04: this.name = "beq"; break;
-            case 0x05: this.name = "bne"; break;
-            default: this.name = "unknown_i";
+            case 0x08:
+                this.name = "addi";
+                break;
+            case 0x0C:
+                this.name = "andi";
+                break;
+            case 0x0D:
+                this.name = "ori";
+                break;
+            case 0x23:
+                this.name = "lw";
+                break;
+            case 0x2B:
+                this.name = "sw";
+                break;
+            case 0x04:
+                this.name = "beq";
+                break;
+            case 0x05:
+                this.name = "bne";
+                break;
+            default:
+                this.name = "unknown_i";
         }
     }
 
@@ -53,14 +68,20 @@ public class ITypeInstruction extends Instruction {
     @Override
     public int getALUFunction() {
         switch (this.opcode) {
-            case 0x08: return ALU.FUNC_ADDI;
-            case 0x0C: return ALU.FUNC_ANDI;
-            case 0x0D: return ALU.FUNC_ORI;
+            case 0x08:
+                return ALU.FUNC_ADDI;
+            case 0x0C:
+                return ALU.FUNC_ANDI;
+            case 0x0D:
+                return ALU.FUNC_ORI;
             case 0x23:
-            case 0x2B: return ALU.FUNC_ADD;
+            case 0x2B:
+                return ALU.FUNC_ADD;
             case 0x04:
-            case 0x05: return ALU.FUNC_SUB;
-            default: return ALU.FUNC_NOP;
+            case 0x05:
+                return ALU.FUNC_SUB;
+            default:
+                return ALU.FUNC_NOP;
         }
     }
 
@@ -75,5 +96,10 @@ public class ITypeInstruction extends Instruction {
             return this.rt;
         }
         return 0;
+    }
+
+    @Override
+    public int getSignExtendedImmediate() {
+        return this.signExtendedImmediate;
     }
 }

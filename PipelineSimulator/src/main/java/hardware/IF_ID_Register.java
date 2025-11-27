@@ -1,22 +1,36 @@
 package hardware;
 
-public class IF_ID_Register {
-    private int pcPlus4;
-    private int instruction;
+import instructions.Instruction;
 
-    public void setPcPlus4(int value) {
-        this.pcPlus4 = value;
+public class IF_ID_Register extends PipelineRegister {
+    private int readPCPlus4;
+    private Instruction readInstruction;
+
+    private int writePCPlus4;
+    private Instruction writeInstruction;
+
+    @Override
+    public void update() {
+        this.readPCPlus4 = this.writePCPlus4;
+        this.readInstruction = this.writeInstruction;
+
+        this.writePCPlus4 = 0;
+        this.writeInstruction = null;
     }
 
-    public int getPcPlus4() {
-        return pcPlus4;
+    public int getReadPCPlus4() {
+        return readPCPlus4;
     }
 
-    public void setInstruction(int value) {
-        this.instruction = value;
+    public Instruction getReadInstruction() {
+        return readInstruction;
     }
 
-    public int getInstruction() {
-        return instruction;
+    public void setWritePCPlus4(int writePCPlus4) {
+        this.writePCPlus4 = writePCPlus4;
+    }
+
+    public void setWriteInstruction(Instruction writeInstruction) {
+        this.writeInstruction = writeInstruction;
     }
 }

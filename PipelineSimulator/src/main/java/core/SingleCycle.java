@@ -4,7 +4,9 @@ import hardware.ControlSignals;
 import hardware.Memory;
 import hardware.PC;
 import hardware.RegisterFile;
+import instructions.ITypeInstruction;
 import instructions.Instruction;
+import instructions.JTypeInstruction;
 
 public class SingleCycle {
     private final Simulator simulator;
@@ -12,7 +14,7 @@ public class SingleCycle {
     private final Memory memory;
     private final ALU alu;
     private final PC pc;
-    private final ControllUnit controlUnit;
+    private final ControlUnit controlUnit;
 
     public SingleCycle(Simulator simulator) {
         this.simulator = simulator;
@@ -26,41 +28,55 @@ public class SingleCycle {
 
     public void executeInstruction() {
         int currentPC = pc.getCurrentAddress();
+        int nextPC = currentPC + 4;
 
         // IF
         int rawInstruction = memory.readWord(currentPC);
 
         // ID
         Instruction instr = Instruction.createInstruction(rawInstruction);
-        instr.decode();
-
         ControlSignals signals = controlUnit.generateSignals(instr.getOpcode());
 
         int readData1 = regFile.readRegister(instr.getSourceRegister1());
         int readData2 = regFile.readRegister(instr.getSourceRegister2());
 
+        int signExtImm = 0;
+        if (instr instanceof ITypeInstruction iTypeInstr) {
+            signExtImm = iTypeInstr.getSignExtendedImmediate();
+        }
 
         // EX
         int aluOperandB;
-        if(signals.ALUSrc){
+        if (signals.ALUSrc) {
             aluOperandB = instr.getSignExtendedImmediate();
-        }else {
+        } else {
             aluOperandB = readData2;
         }
 
         int aluResult = alu.execute(readData1, aluOperandB, instr.getALUFunction());
         boolean zeroFlag = alu.isZero();
 
-        pc.incrementByFour();
-
         if (signals.Jump) {
-            pc.setAddress(instr.getJumpTargetAddress(currentPC));
+            if (instr instanceof JTypeInstruction jTypeInstr) {
+                nextPC = jTypeInstr.getJumpTargetAddress(currentPC);
+            }
         }
 
-        if (signals.Branch && ((signals.ALUOp == 0b01 && zeroFlag) || (signals.ALUOp == 0b01 && instr.getName().equals("bne") && !zeroFlag))) {
-            pc.setAddress(currentPC + 4 + (instr.getSignExtendedImmediate() << 2));
-        }
+        if (signals.Branch) {
+            boolean branchTaken = false;
+            if (signals.ALUOp == 0b01) {
+                if (zeroFlag && instr.getName().equals("beq")) {
+                    branchTaken = true;
+                } else if (!zeroFlag && instr.getName().equals("bne")) {
+                    branchTaken = true;
+                }
+            }
 
+            if (branchTaken) {
+                nextPC = currentPC + 4 + (signExtImm << 2);
+            }
+        }
+        pc.setAddress(nextPC);
 
         // MEM
         int memData = 0;

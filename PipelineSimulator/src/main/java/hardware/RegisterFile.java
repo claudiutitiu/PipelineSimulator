@@ -15,6 +15,7 @@ public class RegisterFile {
 
         return registers[registerNum];
     }
+
     public void writeRegister(int registerNum, int value) {
         if (registerNum < 0 || registerNum >= NUM_REGISTERS) {
             throw new IllegalArgumentException("Număr de registru invalid: " + registerNum);
@@ -26,6 +27,7 @@ public class RegisterFile {
 
         registers[registerNum] = value;
     }
+
     public int[] getAllRegistersClone() {
         return registers.clone();
     }

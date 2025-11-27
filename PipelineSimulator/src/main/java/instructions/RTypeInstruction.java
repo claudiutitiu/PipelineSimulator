@@ -27,14 +27,29 @@ public class RTypeInstruction extends Instruction {
 
     private void setInstructionName(int funct) {
         switch (funct) {
-            case 0x20: this.name = "add"; break;
-            case 0x22: this.name = "sub"; break;
-            case 0x24: this.name = "and"; break;
-            case 0x25: this.name = "or"; break;
-            case 0x2A: this.name = "slt"; break;
-            case 0x00: this.name = (shamt == 0) ? "nop" : "sll"; break;
-            case 0x08: this.name = "jr"; break;
-            default: this.name = "unknown_r";
+            case 0x20:
+                this.name = "add";
+                break;
+            case 0x22:
+                this.name = "sub";
+                break;
+            case 0x24:
+                this.name = "and";
+                break;
+            case 0x25:
+                this.name = "or";
+                break;
+            case 0x2A:
+                this.name = "slt";
+                break;
+            case 0x00:
+                this.name = (shamt == 0) ? "nop" : "sll";
+                break;
+            case 0x08:
+                this.name = "jr";
+                break;
+            default:
+                this.name = "unknown_r";
         }
     }
 
@@ -49,14 +64,22 @@ public class RTypeInstruction extends Instruction {
     @Override
     public int getALUFunction() {
         switch (this.funct) {
-            case 0x20: return ALU.FUNC_ADD;
-            case 0x22: return ALU.FUNC_SUB;
-            case 0x24: return ALU.FUNC_AND;
-            case 0x25: return ALU.FUNC_OR;
-            case 0x2A: return ALU.FUNC_SLT;
-            case 0x00: return ALU.FUNC_SLL;
-            case 0x08: return ALU.FUNC_JR;
-            default: return ALU.FUNC_NOP;
+            case 0x20:
+                return ALU.FUNC_ADD;
+            case 0x22:
+                return ALU.FUNC_SUB;
+            case 0x24:
+                return ALU.FUNC_AND;
+            case 0x25:
+                return ALU.FUNC_OR;
+            case 0x2A:
+                return ALU.FUNC_SLT;
+            case 0x00:
+                return ALU.FUNC_SLL;
+            case 0x08:
+                return ALU.FUNC_JR;
+            default:
+                return ALU.FUNC_NOP;
         }
     }
 

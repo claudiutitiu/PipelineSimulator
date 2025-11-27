@@ -1,10 +1,9 @@
 package instructions;
 
 public abstract class Instruction {
-    private static final int R_TYPE_OP  = 0x00;
-    private static final int J_OP       = 0x02;
-    private static final int JAL_OP     = 0x03;
-
+    private static final int R_TYPE_OP = 0x00;
+    private static final int J_OP = 0x02;
+    private static final int JAL_OP = 0x03;
 
     protected final int rawBinary;
     protected final int opcode;
@@ -44,7 +43,6 @@ public abstract class Instruction {
         }
     }
 
-
     public abstract void decode();
 
     public abstract int getDestinationRegister();
@@ -52,6 +50,7 @@ public abstract class Instruction {
     public abstract int getALUFunction();
 
     public abstract int getSourceRegister1();
+
     public abstract int getSourceRegister2();
 
     public int getSignExtendedImmediate() {
