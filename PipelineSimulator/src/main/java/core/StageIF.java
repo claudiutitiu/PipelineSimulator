@@ -33,4 +33,8 @@ public class StageIF {
 
         pc.setAddress(nextPC);
     }
+
+    public void setProgramCounter(int address) {
+        this.pc.setAddress(address);
+    }
 }

@@ -1,12 +1,15 @@
 package org.example;
 
 import core.Simulator;
+import hardware.Memory;
 import parser.HaskellOutputLoader;
 
 import java.io.IOException;
 
 public class Main {
     static Simulator mipsSimulator;
+
+    static Memory dataMemory;
 
     public static void main(String[] args) {
 
@@ -17,36 +20,81 @@ public class Main {
             return;
         }
 
-        //addi $1, $0, 5
-        //nop
-        //nop
-        //addi $2, $0, 7
-        //nop
-        //nop
-        //add $8, $1, $2
-        //sw $3, 4($0)
-        loadProgram();
-
-
         if (args[0].equals("singleCycle")) {
+            // addi $1, $0, 5
+            // nop
+            // nop
+            // addi $2, $0, 7
+            // nop
+            // nop
+            // add $8, $1, $2
+            // sw $3, 4($0)
+            loadProgram();
             runSingleCycle();
         } else if (args[0].equals("pipelineNaiv")) {
+            // addi $1, $0, 5
+            // nop
+            // nop
+            // addi $2, $0, 7
+            // nop
+            // nop
+            // add $8, $1, $2
+            // sw $3, 4($0)
+            loadProgram();
             runPipelineNaiv();
+        } else if (args[0].equals("pipeline")) {
+            loadProgram2();
+            runPipeline();
         }
 
     }
 
-    private static void loadProgram(){
+    private static void loadProgram2() {
+        Memory dataMemory = mipsSimulator.getMemory();
+        String programFilePath = "C:/Desktop/facultate/an3/sem1/SSC/Proiect_SSC/PipelineSimulator/src/main/java/org/example/test_hazarde.asm.txt";
+
+        // addi $1, $0, 10
+        // addi $2, $0, 20
+        // add $16, $1, $2
+        // add $16, $16, $1
+        // lw $8, 0($0)
+        // add $8, $8, $8
+        // beq $8, $0, 2
+        // addi $8, $0, 49
+        // j HALT
+        // nop
+
+        // CRITICAL: Load program FIRST, then initialize data
+        try {
+            HaskellOutputLoader.loadProgram(dataMemory, programFilePath);
+        } catch (IOException e) {
+            System.err.println("Eroare la citirea fișierului de program: " + e.getMessage());
+            return;
+        }
+
+        // NOW initialize data memory (after program is loaded)
+        try {
+            dataMemory.writeWord(0x00400028, 50);
+            System.out.println("Memoria de Date inițializată: Adresa 0x00400028 a primit valoarea 50.");
+        } catch (Exception e) {
+            System.err.println("Eroare la inițializarea memoriei de date: " + e.getMessage());
+        }
+
+        mipsSimulator.setMemory(dataMemory);
+        System.out.println("Program MIPS încărcat în memorie. Rulare Pipeline începută.");
+    }
+
+    private static void loadProgram() {
         String programFilePath = "C:/Desktop/facultate/an3/sem1/SSC/Proiect_SSC/PipelineSimulator/src/main/java/org/example/test_program.asm.txt";
 
-        //addi $1, $0, 5
-        //nop
-        //nop
-        //addi $2, $0, 7
-        //nop
-        //nop
-        //add $8, $1, $2
-        //sw $3, 4($0)
+        // addi $1, $0, 5
+        // nop
+        // nop
+        // addi $2, $0, 7
+        // nop
+        // nop
+        // add $8, $1, $2
+        // sw $3, 4($0)
 
         try {
             HaskellOutputLoader.loadProgram(mipsSimulator.getMemory(), programFilePath);
@@ -76,6 +124,26 @@ public class Main {
 
         System.out.println("\n--- Rulare Pipeline Naiv Finalizată în " + cycles + " cicluri. ---");
     }
+
+    private static void runPipeline() {
+        int maxCycles = 50;
+        int cycles = 0;
+
+        while (mipsSimulator.getPC().getCurrentAddress() < mipsSimulator.getMemory().getInstructionEndAddress()
+                && cycles < maxCycles) {
+
+            System.out.println("\n--- CICLU # " + (cycles + 1) + " (Pipeline) ---");
+
+            mipsSimulator.runPipelineStep();
+
+            printDebugState(mipsSimulator);
+
+            cycles++;
+        }
+
+        System.out.println("\n--- Rulare Pipeline Finalizată în " + cycles + " cicluri. ---");
+    }
+
     private static void runSingleCycle() {
         int maxCycles = 50;
         int cycles = 0;

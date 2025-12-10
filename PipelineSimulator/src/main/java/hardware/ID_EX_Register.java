@@ -44,8 +44,6 @@ public class ID_EX_Register extends PipelineRegister {
         this.writeSignExtendedImmediate = 0;
         this.writeRtRegisterNum = 0;
         this.writeRdRegisterNum = 0;
-        // this.readControl = new ControlSignals(); // REMOVED: This was wiping out the
-        // signals!
         this.writeControl = new ControlSignals();
         this.writeInstruction = null;
     }

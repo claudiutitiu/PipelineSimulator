@@ -9,7 +9,11 @@ public class EX_MEM_Register extends PipelineRegister {
     private int readDestinationRegister;
     private Instruction readInstruction;
     private ControlSignals readControl;
+    private boolean readBranchTaken;
+    private int readBranchTargetAddress;
 
+    private int writeBranchTargetAddress;
+    private boolean writeBranchTaken;
     private int writeALUResult;
     private int writeWriteDataToMemory;
     private int writeDestinationRegister;
@@ -27,6 +31,8 @@ public class EX_MEM_Register extends PipelineRegister {
         this.readWriteDataToMemory = this.writeWriteDataToMemory;
         this.readDestinationRegister = this.writeDestinationRegister;
         this.readInstruction = this.writeInstruction;
+        this.readBranchTaken = this.writeBranchTaken;
+        this.readBranchTargetAddress = this.writeBranchTargetAddress;
 
         if (this.writeControl != null) {
             this.readControl = this.writeControl;
@@ -34,6 +40,8 @@ public class EX_MEM_Register extends PipelineRegister {
             this.readControl = new ControlSignals();
         }
 
+        this.writeBranchTaken = false;
+        this.writeBranchTargetAddress = 0;
         this.writeALUResult = 0;
         this.writeWriteDataToMemory = 0;
         this.writeDestinationRegister = 0;
@@ -59,6 +67,23 @@ public class EX_MEM_Register extends PipelineRegister {
 
     public Instruction getReadInstruction() {
         return readInstruction;
+    }
+
+    public boolean getReadBranchTaken() {
+        return readBranchTaken;
+    }
+
+    public int getReadBranchTargetAddress() {
+        return readBranchTargetAddress;
+    }
+
+
+    public void setWriteBranchTargetAddress(int address) {
+        this.writeBranchTargetAddress = address;
+    }
+
+    public void setWriteBranchTaken(boolean taken) {
+        this.writeBranchTaken = taken;
     }
 
     public void setWriteALUResult(int result) {

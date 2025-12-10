@@ -7,14 +7,17 @@ import hardware.RegisterFile;
 import instructions.Instruction;
 import instructions.ITypeInstruction;
 import instructions.RTypeInstruction;
+import hazards.HazardDetectionUnit;
 
 public class StageID {
     private final ControlUnit controlUnit;
     private final RegisterFile regFile;
+    private final HazardDetectionUnit hazardDetectionUnit;
 
-    public StageID(ControlUnit controlUnit, RegisterFile regFile) {
+    public StageID(ControlUnit controlUnit, RegisterFile regFile, HazardDetectionUnit hazardDetectionUnit) {
         this.controlUnit = controlUnit;
         this.regFile = regFile;
+        this.hazardDetectionUnit = hazardDetectionUnit;
     }
 
     public void process(IF_ID_Register ifid, ID_EX_Register idex) {
@@ -25,6 +28,22 @@ public class StageID {
         if (instr == null) {
             idex.setWriteControl(new ControlSignals());
             idex.setWriteInstruction(null);
+            return;
+        }
+
+        boolean needsStall = hazardDetectionUnit.shouldStall(ifid, idex);
+
+        if (needsStall) {
+            idex.setWriteControl(new ControlSignals());
+
+            idex.setWritePcPlus4(0);
+            idex.setWriteReadData1(0);
+            idex.setWriteReadData2(0);
+            idex.setWriteSignExtendedImmediate(0);
+            idex.setWriteRtRegisterNum(0);
+            idex.setWriteRdRegisterNum(0);
+            idex.setWriteInstruction(null);
+
             return;
         }
 
@@ -56,5 +75,17 @@ public class StageID {
         idex.setWriteRdRegisterNum(rdNum);
 
         idex.setWriteInstruction(instr);
+    }
+
+    public void injectStallBubble(ID_EX_Register idex) {
+        idex.setWriteControl(new ControlSignals());
+
+        idex.setWritePcPlus4(0);
+        idex.setWriteReadData1(0);
+        idex.setWriteReadData2(0);
+        idex.setWriteSignExtendedImmediate(0);
+        idex.setWriteRtRegisterNum(0);
+        idex.setWriteRdRegisterNum(0);
+        idex.setWriteInstruction(null);
     }
 }

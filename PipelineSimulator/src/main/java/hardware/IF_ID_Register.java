@@ -32,5 +32,9 @@ public class IF_ID_Register extends PipelineRegister {
 
     public void setWriteInstruction(Instruction writeInstruction) {
         this.writeInstruction = writeInstruction;
+
+        if (writeInstruction == null) {
+            this.writePCPlus4 = 0;
+        }
     }
 }
